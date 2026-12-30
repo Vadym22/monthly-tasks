@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0e0f13">
+<title>Щомісяця</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0e0f13; --card:#1a1c23; --control:#262933;
+  --text:#f4f5f7; --muted:#9a9da8;
+  --accent:#d4f53c; --on-accent:#14160a;
+  --accent-2:#ff6fae; --on-accent-2:#2a0616;
+  --warn-bg:#4a1f24; --warn-text:#ffd9dc;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;display:grid;gap:16px;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+main>*,.row>*{min-width:0}
+h1,h2,p{margin:0}
+h1{font-size:28px;line-height:1.2}
+h2{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:16px;min-height:44px;padding:10px 16px;background:var(--control);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted,small{color:var(--muted);font-size:14px}
+header{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.card{background:var(--card);border-radius:24px;padding:16px}
+
+/* Календар місяців */
+.year{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.year b{font-size:18px;font-variant-numeric:tabular-nums}
+.year button{width:44px;padding:0;display:grid;place-items:center}
+#months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#months button{min-height:56px;padding:4px 0;border-radius:14px;display:grid;align-content:center;justify-items:center;
+  font-size:14px;line-height:1.3;border:2px solid transparent}
+#months span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#months .full span{color:var(--accent);font-weight:700}
+#months .late{background:var(--warn-bg)}
+#months .late span{color:var(--warn-text)}
+#months .now{border-color:var(--accent)}
+#months .sel{background:var(--text);color:var(--bg)}
+#months .sel span{color:#4b4e59}
+
+/* Завдання */
+#list{display:grid;gap:8px}
+.task{display:flex;align-items:center;border-radius:20px;background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.check{width:60px;min-height:64px;padding:0;background:none;display:grid;place-items:center;flex:none;border-radius:20px}
+.check i{width:28px;height:28px;border-radius:9px;border:2.5px solid var(--c);display:grid;place-items:center;color:var(--bg)}
+.check svg{display:none;stroke-width:3.2}
+.done .check i{background:var(--c)}
+.done .check svg{display:block}
+.open{flex:1;min-width:0;background:none;text-align:left;padding:10px 14px 10px 0;border-radius:20px}
+.open b{display:block;font-weight:600;overflow-wrap:anywhere}
+.open span{font-size:14px;color:var(--c)}
+.open em{font-style:normal;color:var(--muted)}
+.done{background:var(--card)}
+.done .open b{color:var(--muted)}
+.empty{text-align:center;padding:28px 16px}
+
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:24px;padding:16px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;
+  align-items:flex-start;gap:12px;font-weight:700;text-align:left}
+.lime,.primary{background:var(--accent);color:var(--on-accent)}
+.pink{background:var(--accent-2);color:var(--on-accent-2)}
+.primary{font-weight:700}
+.warn{background:var(--warn-bg);color:var(--warn-text)}
+#update{background:var(--accent);color:var(--on-accent);font-weight:700}
+#ver{text-align:center}
+
+/* Нижні панелі */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;overflow:auto;
+  background:var(--card);color:var(--text);border-radius:24px 24px 0 0}
+dialog::backdrop{background:#000a}
+.sheet{display:grid;gap:16px;padding:24px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet>*{min-width:0}
+label.field{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+input[type=text]{width:100%;min-height:48px;border:0;border-radius:16px;background:var(--control);color:var(--text);padding:0 14px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--c);background:none;color:var(--c);max-width:100%;overflow-wrap:anywhere}
+.chips [aria-pressed=true]{background:var(--c);color:var(--bg);font-weight:700}
+.switch{display:flex;align-items:center;gap:12px;text-align:left;background:none;padding:4px 0;width:100%;border-radius:8px}
+.switch div{flex:1}
+.switch i{width:52px;height:32px;border-radius:16px;background:var(--control);position:relative;flex:none}
+.switch i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;top:4px;left:4px;background:var(--muted);transition:left .15s}
+.switch[aria-checked=true] i{background:var(--accent)}
+.switch[aria-checked=true] i:after{left:24px;background:var(--on-accent)}
+.stack{display:grid;gap:8px}
+.cat{display:flex;align-items:center;gap:12px;text-align:left}
+.cat i,.dots i{width:22px;height:22px;border-radius:50%;background:var(--c);flex:none}
+.cat span{overflow-wrap:anywhere;min-width:0}
+.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.dots button{display:grid;place-items:center;padding:0;border:2px solid transparent}
+.dots [aria-pressed=true]{border-color:var(--text)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:auto;
+  padding:14px 16px;border-radius:16px;background:var(--warn-bg);color:var(--warn-text)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <button id="update" hidden onclick="location.reload()">Є нова версія. Оновити</button>
+  <header>
+    <div><p class="muted" id="today"></p><h1 id="title"></h1><p class="muted" id="sum"></p></div>
+    <button id="goNow" hidden>Поточний</button>
+  </header>
+  <section class="card" aria-label="Календар місяців">
+    <div class="year">
+      <button id="prevY" aria-label="Попередній рік"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="year"></b>
+      <button id="nextY" aria-label="Наступний рік"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div id="months"></div>
+  </section>
+  <section id="list" aria-label="Завдання"></section>
+  <div class="row">
+    <button class="tile lime" id="add"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Нове завдання</button>
+    <button class="tile pink" id="cats"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01"/></svg>Категорії та копія</button>
+  </div>
+  <small id="ver"></small>
+</main>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept="application/json,.json" hidden>
+
+<script>
+const APP="monthly-tasks", KEY=APP+":data:v1";
+const $=id=>document.getElementById(id);
+const NAMES=["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+const COLORS={"#d4f53c":"Лаймовий","#ff6fae":"Рожевий","#ff7a30":"Оранжевий","#5cc8ff":"Блакитний","#b79bff":"Фіолетовий","#4fe0b0":"М’ятний"};
+const DEFAULTS=()=>({tasks:[],done:{},cats:[
+  {id:"pay",name:"Оплата",color:"#d4f53c"},{id:"work",name:"Робота",color:"#ff6fae"},{id:"other",name:"Інше",color:"#ff7a30"}]});
+
+/* ---- Місяці: рядок "РРРР-ММ", порівнюється як текст ---- */
+const ym=(y,m)=>String(y).padStart(4,"0")+"-"+String(m+1).padStart(2,"0");
+const nowM=()=>{const d=new Date();return ym(d.getFullYear(),d.getMonth())};
+const shift=(k,n)=>{const i=+k.slice(0,4)*12+ +k.slice(5)-1+n;return ym(Math.floor(i/12),i%12)};
+const label=(k,low)=>{const n=NAMES[+k.slice(5)-1];return (low?n.toLowerCase():n)+" "+k.slice(0,4)};
+
+/* ---- Дані ----
+ task: {id,title,cat,start,end|null,skip[]}; end = останній місяць, null = повтор без кінця
+ done: {"РРРР-ММ":{taskId:"ISO-дата"}} */
+const isM=s=>typeof s==="string"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+function clean(d){
+  if(!d||!Array.isArray(d.tasks)||!Array.isArray(d.cats)||!d.done||typeof d.done!=="object")throw Error("format");
+  const cats=d.cats.filter(c=>c&&c.id&&c.name).map(c=>({id:String(c.id),name:String(c.name),color:COLORS[c.color]?c.color:"#d4f53c"}));
+  if(!cats.length)cats.push(...DEFAULTS().cats);
+  const tasks=d.tasks.filter(t=>t&&t.id&&t.title&&isM(t.start)).map(t=>({id:String(t.id),title:String(t.title),
+    cat:cats.some(c=>c.id===t.cat)?t.cat:cats[0].id,start:t.start,end:isM(t.end)?t.end:null,
+    skip:Array.isArray(t.skip)?t.skip.filter(isM):[]}));
+  const done={};
+  for(const k of Object.keys(d.done))if(isM(k)&&d.done[k]&&typeof d.done[k]==="object"){
+    done[k]={};
+    for(const[id,v]of Object.entries(d.done[k]))if(tasks.some(t=>t.id===id)&&!isNaN(new Date(v)))done[k][id]=String(v);
+  }
+  return {tasks,cats,done};
+}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);return raw?clean(JSON.parse(raw)):DEFAULTS()}
+  catch(e){try{if(raw)localStorage.setItem(KEY+":broken",raw)}catch(_){}return DEFAULTS()}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));render();return true}
+  catch(e){db=load();render();toast("Не вдалося зберегти: пам’ять браузера недоступна або переповнена.");return false}
+}
+let db=load(), cur=nowM(), view=cur, year=+cur.slice(0,4);
+
+const doneAt=(t,m)=>db.done[m]&&db.done[m][t.id];
+// Закритий запис видно завжди, навіть якщо повтор потім вимкнули
+const isIn=(t,m)=>!!doneAt(t,m)||(m>=t.start&&(!t.end||m<=t.end)&&!t.skip.includes(m));
+const tasksOf=m=>db.tasks.filter(t=>isIn(t,m));
+// Дата й година закриття; рік лише тоді, коли він інший, ніж у відкритого місяця
+const when=at=>{const d=new Date(at);return d.toLocaleString("uk",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",
+  ...(d.getFullYear()===+view.slice(0,4)?{}:{year:"numeric"})})};
+const catOf=t=>db.cats.find(c=>c.id===t.cat)||db.cats[0];
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---- DOM ---- */
+function el(tag,props,...kids){
+  const n=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){
+    if(k==="on")n.onclick=v;else if(k==="c")n.style.setProperty("--c",v);
+    else if(k==="cls")n.className=v;else n.setAttribute(k,v);
+  }
+  n.append(...kids.filter(x=>x!=null&&x!==false));return n;
+}
+const TICK='<svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l5 5L19 7"/></svg>';
+let toastT;
+function toast(s){$("toast").textContent=s;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,5000)}
+
+function render(){
+  cur=nowM();
+  $("today").textContent=new Date().toLocaleDateString("uk",{weekday:"long",day:"numeric",month:"long"});
+  $("title").textContent=label(view);
+  $("goNow").hidden=view===cur&&year===+cur.slice(0,4);
+  $("year").textContent=year;
+  $("months").replaceChildren(...NAMES.map((n,i)=>{
+    const k=ym(year,i),all=tasksOf(k),d=all.filter(t=>doneAt(t,k)).length,full=all.length>0&&d===all.length;
+    const b=el("button",{cls:[full&&"full",k<cur&&d<all.length&&"late",k===cur&&"now",k===view&&"sel"].filter(Boolean).join(" "),
+      "aria-label":label(k)+(all.length?`, виконано ${d} з ${all.length}`:", без завдань")+(k===cur?", поточний місяць":""),
+      "aria-pressed":k===view,on:()=>{view=k;render()}},n.slice(0,3),el("span",null,all.length?(full?"✓ ":"")+d+"/"+all.length:""));
+    return b;
+  }));
+  const order=t=>db.cats.indexOf(catOf(t));
+  const all=tasksOf(view).sort((a,b)=>!!doneAt(a,view)-!!doneAt(b,view)||order(a)-order(b));
+  const d=all.filter(t=>doneAt(t,view)).length;
+  $("sum").textContent=all.length?(d===all.length?"Усе виконано: ":"Виконано ")+d+" з "+all.length:"";
+  $("list").replaceChildren(...(all.length?all.map(row):[el("p",{cls:"card empty muted"},"На "+label(view,1)+" завдань немає. Додай перше кнопкою «Нове завдання».")]));
+}
+function row(t){
+  const at=doneAt(t,view),c=catOf(t),box=el("i");box.innerHTML=TICK;
+  const once=t.end&&t.end===t.start;
+  const info=at?" · "+when(at)
+    :once?" · лише цей місяць":t.end?" · до: "+label(t.end,1):"";
+  return el("div",{cls:"task"+(at?" done":""),c:c.color},
+    el("button",{cls:"check",role:"checkbox","aria-checked":!!at,"aria-label":t.title,on:()=>askDone(t)},box),
+    el("button",{cls:"open","aria-label":"Змінити: "+t.title,on:()=>editTask(t)},el("b",null,t.title),el("span",null,c.name,el("em",null,info))));
+}
+
+/* ---- Панелі ---- */
+const dlg=$("dlg");let openedAt=0;
+function sheet(...kids){$("sheet").replaceChildren(...kids.filter(Boolean));openedAt=Date.now();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const close=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)close()};
+// Захист від подвійного дотику: перші 400 мс панель не реагує
+dlg.addEventListener("click",e=>{if(Date.now()-openedAt<400){e.stopPropagation();e.preventDefault()}},true);
+const cancel=(txt="Скасувати",fn=close)=>el("button",{on:fn},txt);
+
+function askDone(t){
+  const m=view,at=doneAt(t,m);
+  sheet(el("p",{cls:"muted"},label(m)),el("h2",null,at?`Зняти позначку з «${t.title}»?`:`«${t.title}» виконано?`),
+    at&&el("p",{cls:"muted"},"Закрито "+when(at)+". Дата й година зітруться."),
+    el("div",{cls:"row"},cancel(),el("button",{cls:at?"warn":"primary",on:()=>{
+      if(at)delete db.done[m][t.id];else (db.done[m]=db.done[m]||{})[t.id]=new Date().toISOString();
+      close();save();
+    }},at?"Зняти позначку":"Так, виконано")));
+}
+
+function editTask(t){
+  const m=view;let cat=t?t.cat:db.cats[0].id,rep=t?!t.end:m>=cur;const was=rep;
+  const inp=el("input",{type:"text",maxlength:"80",placeholder:"Наприклад, комунальні",autocomplete:"off",enterkeyhint:"done"});
+  inp.value=t?t.title:"";
+  const chips=el("div",{cls:"chips",role:"group","aria-label":"Категорія"});
+  const drawChips=()=>chips.replaceChildren(...db.cats.map(c=>el("button",{type:"button",c:c.color,"aria-pressed":c.id===cat,on:()=>{cat=c.id;drawChips()}},c.name)));
+  drawChips();
+  const hint=el("p",{cls:"muted"}),sw=el("button",{type:"button",cls:"switch",role:"switch",on:()=>{rep=!rep;drawRep()}},el("div",null,"Повторювати щомісяця",hint),el("i"));
+  const drawRep=()=>{sw.setAttribute("aria-checked",rep);
+    const last=t&&!was?t.end:m;
+    hint.textContent=rep?(t?"З’являється кожного місяця":"Кожного місяця, починаючи з: "+label(m,1))
+      :t?(t.start===last?"Лише один місяць: "+label(last,1):"Останній місяць: "+label(last,1)+". Закриті записи залишаться"):"Лише один місяць: "+label(m,1)};
+  drawRep();
+  const form=el("form",{cls:"stack",style:"gap:16px"},el("h2",null,t?"Змінити завдання":"Нове завдання"),
+    el("label",{cls:"field"},"Назва",inp),chips,sw,
+    el("div",{cls:"row"},el("button",{type:"button",on:close},"Скасувати"),el("button",{type:"submit",cls:"primary"},"Зберегти")),
+    t&&el("button",{type:"button",cls:"warn",on:()=>askDelete(t,m)},"Видалити"));
+  form.onsubmit=e=>{
+    e.preventDefault();const title=inp.value.trim();
+    if(!title){inp.focus();toast("Впиши назву завдання.");return}
+    if(!t)db.tasks.push({id:newId(),title,cat,start:m,end:rep?null:m,skip:[]});
+    else{
+      t.title=title;t.cat=cat;
+      if(was&&!rep)t.end=m;
+      if(!was&&rep){ // не створювати боргів за місяці, коли повтор був вимкнений
+        for(let k=shift(t.end,1);k<cur;k=shift(k,1))if(!doneAt(t,k)&&!t.skip.includes(k))t.skip.push(k);
+        t.end=null;
+      }
+    }
+    close();save();
+  };
+  sheet(form);if(!t)inp.focus();
+}
+
+function askDelete(t,m){
+  const drop=()=>{if(db.done[m])delete db.done[m][t.id]};
+  const finish=()=>{ // прибрати завдання, від якого не лишилося жодного місяця
+    const hasDone=Object.values(db.done).some(x=>x[t.id]);
+    let live=!t.end;
+    for(let k=t.start;!live&&k<=t.end;k=shift(k,1))live=!t.skip.includes(k);
+    if(!live&&!hasDone)db.tasks=db.tasks.filter(x=>x!==t);
+    close();save();
+  };
+  const single=t.end&&t.end===t.start;
+  sheet(el("h2",null,`Видалити «${t.title}»?`),
+    el("p",{cls:"muted"},single?"Завдання зникне з місяця: "+label(m,1)+".":"Закриті записи за інші місяці залишаться."),
+    el("div",{cls:"stack"},
+      el("button",{cls:"warn",on:()=>{drop();t.skip.push(m);finish()}},"Лише з місяця: "+label(m,1)),
+      !single&&el("button",{cls:"warn",on:()=>{drop();const p=shift(m,-1);if(!t.end||t.end>p)t.end=p;finish()}},"З цього місяця й надалі"),
+      cancel("Скасувати",()=>editTask(t))));
+}
+
+function catList(){
+  sheet(el("h2",null,"Категорії"),
+    el("div",{cls:"stack"},...db.cats.map(c=>el("button",{cls:"cat",c:c.color,on:()=>editCat(c)},el("i"),el("span",null,c.name))),
+      el("button",{on:()=>editCat()},"Додати категорію")),
+    el("h2",null,"Резервна копія"),
+    el("p",{cls:"muted"},"Записи зберігаються лише на цьому пристрої. Якщо очистити дані браузера, вони зникнуть."),
+    el("div",{cls:"row"},el("button",{on:exportData},"Зберегти файл"),el("button",{on:()=>$("file").click()},"Відновити")),
+    cancel("Закрити"));
+}
+function editCat(c){
+  let color=c?c.color:Object.keys(COLORS).find(x=>!db.cats.some(k=>k.color===x))||"#d4f53c";
+  const inp=el("input",{type:"text",maxlength:"30",autocomplete:"off"});inp.value=c?c.name:"";
+  const dots=el("div",{cls:"dots",role:"group","aria-label":"Колір"});
+  const draw=()=>dots.replaceChildren(...Object.entries(COLORS).map(([x,n])=>el("button",{type:"button",c:x,"aria-label":n,"aria-pressed":x===color,on:()=>{color=x;draw()}},el("i"))));
+  draw();
+  const form=el("form",{cls:"stack",style:"gap:16px"},el("h2",null,c?"Змінити категорію":"Нова категорія"),el("label",{cls:"field"},"Назва",inp),dots,
+    el("div",{cls:"row"},el("button",{type:"button",on:catList},"Назад"),el("button",{type:"submit",cls:"primary"},"Зберегти")),
+    c&&db.cats.length>1&&el("button",{type:"button",cls:"warn",on:()=>{
+      const to=db.cats.find(x=>x!==c);
+      sheet(el("h2",null,`Видалити категорію «${c.name}»?`),el("p",{cls:"muted"},`Її завдання перейдуть у «${to.name}».`),
+        el("div",{cls:"row"},cancel("Скасувати",()=>editCat(c)),el("button",{cls:"warn",on:()=>{
+          db.tasks.forEach(t=>{if(t.cat===c.id)t.cat=to.id});db.cats=db.cats.filter(x=>x!==c);save();catList()}},"Видалити")));
+    }},"Видалити категорію"));
+  form.onsubmit=e=>{e.preventDefault();const name=inp.value.trim();
+    if(!name){inp.focus();toast("Впиши назву категорії.");return}
+    if(c){c.name=name;c.color=color}else db.cats.push({id:newId(),name,color});
+    save();catList()};
+  sheet(form);
+}
+function exportData(){
+  const a=el("a",{download:`${APP}-${new Date().toLocaleDateString("sv")}.json`});
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:"application/json"}));
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  let d;try{d=clean(JSON.parse(await f.text()))}catch(_){close();toast("Це не файл копії цього застосунку.");return}
+  sheet(el("h2",null,"Замінити всі записи даними з файлу?"),el("p",{cls:"muted"},`У файлі завдань: ${d.tasks.length}. Зараз у застосунку: ${db.tasks.length}.`),
+    el("div",{cls:"row"},cancel("Скасувати",catList),el("button",{cls:"warn",on:()=>{db=d;close();save()}},"Замінити")));
+};
+
+/* ---- Керування ---- */
+const goNow=()=>{view=nowM();year=+view.slice(0,4);render()};
+$("goNow").onclick=goNow;
+$("prevY").onclick=()=>{year--;render()};
+$("nextY").onclick=()=>{year++;render()};
+$("add").onclick=()=>{editTask()};
+$("cats").onclick=catList;
+// Повернення в застосунок: знову поточний місяць
+let hiddenAt=0;
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){hiddenAt=Date.now();return}
+  if(!dlg.open&&(nowM()!==cur||Date.now()-hiddenAt>300000))goNow();else if(!dlg.open)render();
+});
+addEventListener("storage",e=>{if(e.key===KEY){if(dlg.open)close();db=load();render()}});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+render();
+
+function showVersion(){if(!window.caches)return;caches.keys().then(k=>{const v=k.find(x=>x.startsWith(APP+"::"));if(v)$("ver").textContent="Версія "+v.split("::")[1]})}
+if("serviceWorker" in navigator){
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)$("update").hidden=false;had=true;showVersion()});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+  }).catch(()=>{});
+  showVersion();
+}
+</script>
+</body>
+</html>
