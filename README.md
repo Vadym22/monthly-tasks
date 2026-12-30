@@ -1,4 +1,4 @@
-# Щомісяця
+# Task
 
 PWA для щомісячних оплат і завдань. Один `index.html`, без збірки. Дані лежать у `localStorage` пристрою (ключ `monthly-tasks:data:v1`).
 

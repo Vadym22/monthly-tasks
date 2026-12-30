@@ -1,5 +1,5 @@
 const APP="monthly-tasks";
-const VERSION="2"; // збільшувати при КОЖНІЙ зміні будь-якого файлу
+const VERSION="3"; // збільшувати при КОЖНІЙ зміні будь-якого файлу
 const C=APP+"::"+VERSION;
 const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 const URLS=FILES.map(f=>new URL(f,self.registration.scope).href);
